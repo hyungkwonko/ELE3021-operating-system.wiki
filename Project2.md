@@ -1,6 +1,6 @@
 # [](#header-1)<span style="color:#088A08"> *MLFQ and Stride scheduling :clock2: :clock430: :clock8:* </span>
 
-## *Design Goal :goal:*
+## *Design Goal 🥅*
 To design a new scheduler with MLFQ and Stride on the abstraction level.
 <br><br><br>
 
