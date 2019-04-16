@@ -70,12 +70,8 @@ This will be done once my design is confirmed.
 <br><br><br>
 
 ## *Reference*
-- [][ref1]   
-- [xv6: Implementing a Simple Priority Scheduling Policy (Youtube Video)][ref2]
-[ref1]:
-[ref2]:https://www.youtube.com/watch?v=DZ0-GMtOtEc&list=PLrYtVwt5XyvenaqRLNEFMD5uxswTpYwmN&index=7
-
-[구글](http://pages.cs.wisc.edu/~remzi/OSTEP/ "Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau. 2014. *Operating Systems: Three Easy Pieces* (1.00 ed.). Arpaci-Dusseau Books, pp. 75-96.")
+- [Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau. 2014. *Operating Systems: Three Easy Pieces* (1.00 ed.). Arpaci-Dusseau Books, pp. 75-96.](http://pages.cs.wisc.edu/~remzi/OSTEP/ "ref1")
+- [xv6: Implementing a Simple Priority Scheduling Policy (Youtube Video)](https://www.youtube.com/watch?v=DZ0-GMtOtEc&list=PLrYtVwt5XyvenaqRLNEFMD5uxswTpYwmN&index=7 "ref2")
 
 
 <br><br><br>
