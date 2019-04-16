@@ -53,8 +53,7 @@ Only Round Robin algorithm with timer interrupt is implemented in xv6. The defau
 
 
 ### Overall Workflow (Algorithm) :motorway:
-<img src="/uploads/c721978c52ef2208413d5f0248ccb61a/hw2.png" width="900" style="padding:1px;border:thin solid black;"/>
-
+<img src="https://user-images.githubusercontent.com/37931902/56203655-a1508580-6080-11e9-926d-d1732b0138dc.png" width="900" style="padding:1px;border:thin solid black;"/>
 
 <br><br><br>
 
