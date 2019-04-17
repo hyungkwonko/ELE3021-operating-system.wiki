@@ -34,9 +34,9 @@ Only Round Robin algorithm with timer interrupt is implemented in xv6. The defau
 ### Approach: Stride scheduling algorithm
   1. Set as default
   - `sys_cpu_share()` system call will allocate the CPU portion for each process.
-  - Total CPU portion of using `sys_cpu_share()` system call is 20%. Exception handler will be implemented in `trap.c`.
+  - The total CPU portion of processes using `sys_cpu_share()` system call is 20%. Exception handler will be implemented in `sys_cpu_share()` system call.
   - Processes that doesn’t call `sys_cpu_share()` or `run_MLFQ()` run with equal CPU portion(100% / number of processes).
-  - If a new process enters or one of the processes governed by Stride scheduling terminates, **stride_s** for each process will be updated.
+  - If a new process enters or one of the processes governed by Stride scheduling terminates,  **stride_m** and **stride_s** for each process will be updated.
   - If a new process enters, a pass will be set the same as one of the processes already being run (random select). I don't think it matters for the performance only if the Stride scheduling is working well.
   - Even though a process terminates, the pass will not be reset to 0 with the same reason I have above.
 
@@ -45,15 +45,28 @@ Only Round Robin algorithm with timer interrupt is implemented in xv6. The defau
   - Each of them has the variable **stride_m**, and their sum will be fixed as 20% of the total CPU portion`.
   - As mentioned, the process does not call `run_MLFQ()` will be run by Stride scheduling.
   - There are three queues —Q0, Q1, Q2 — where Q0 has the highest priority.
-  - The time quanta for each queue: Q0=10ms, Q1=20ms, Q2=40ms.
-  - The time allotment to prevent gaming for each queue: Q0=20ms, Q1=40ms, Q2=160ms.
-  - Priority boost will be triggered for every 400ms.
-  - A new process cannot enter if the percentage already taken up by MLFQ is 20% of the total CPU.
-  - If one of the processes governed by MLFQ scheduling terminates, **stride_m** for each process will be updated.
+  - The time quanta for each queue: Q0=1tick, Q1=2ticks, Q2=4ticks.
+  - The time allotment to prevent gaming for each queue: Q0=5ticks, Q1=10ticks, Q2=infinite.
+  - Priority boost will be triggered for every 100ticks.
+  - A new process can enter even though the percentage already taken up by MLFQ is 20% of the total CPU. Instead, the portion each process get will be divided into smaller portion proportion to the number of processes governed by MLFQ. **stride_m** will be updated as well.
+  - If one of the processes governed by MLFQ scheduling terminates, **stride_m** and **stride_s** for each process will be updated.
 
 
 ### Overall Workflow (Algorithm) :motorway:
-<img src="https://user-images.githubusercontent.com/37931902/56203655-a1508580-6080-11e9-926d-d1732b0138dc.png" width="900" style="padding:1px;border:thin solid black;"/>
+- A process run by Stride scheduling
+<img src="https://user-images.githubusercontent.com/37931902/56258375-524f3280-610a-11e9-8cea-40b3d23af2c9.PNG" width="900" style="padding:1px;border:thin solid black;"/>
+
+<br>
+- A process run by MLFQ scheduling
+<img src="https://user-images.githubusercontent.com/37931902/56258380-54b18c80-610a-11e9-8957-5267fad0f619.PNG" width="900" style="padding:1px;border:thin solid black;"/>
+
+<br>
+- If a process run by Stride scheduling terminates
+<img src="https://user-images.githubusercontent.com/37931902/56258381-567b5000-610a-11e9-9737-c08a4ad4ef8d.PNG" width="900" style="padding:1px;border:thin solid black;"/>
+
+<br>
+- If a process run by MLFQ scheduling terminates
+<img src="https://user-images.githubusercontent.com/37931902/56258382-57ac7d00-610a-11e9-816e-b4b1cad522fd.PNG" width="900" style="padding:1px;border:thin solid black;"/>
 
 <br><br><br>
 
