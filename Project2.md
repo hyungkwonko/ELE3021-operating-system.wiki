@@ -56,17 +56,17 @@ Only Round Robin algorithm with timer interrupt is implemented in xv6. The defau
 - A process run by Stride scheduling
 <img src="https://user-images.githubusercontent.com/37931902/56258375-524f3280-610a-11e9-8cea-40b3d23af2c9.PNG" width="900" style="padding:1px;border:thin solid black;"/>
 
-<br><br>
+<br>
 
 - A process run by MLFQ scheduling
 <img src="https://user-images.githubusercontent.com/37931902/56258380-54b18c80-610a-11e9-8957-5267fad0f619.PNG" width="900" style="padding:1px;border:thin solid black;"/>
 
-<br><br>
+<br>
 
 - If a process run by Stride scheduling terminates
 <img src="https://user-images.githubusercontent.com/37931902/56258381-567b5000-610a-11e9-9737-c08a4ad4ef8d.PNG" width="900" style="padding:1px;border:thin solid black;"/>
 
-<br><br>
+<br>
 
 - If a process run by MLFQ scheduling terminates
 <img src="https://user-images.githubusercontent.com/37931902/56258382-57ac7d00-610a-11e9-816e-b4b1cad522fd.PNG" width="900" style="padding:1px;border:thin solid black;"/>
