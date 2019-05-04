@@ -604,6 +604,7 @@ This shows that _STRD(5), STRD(15), MLFQ, Default_ running process follow well w
 
 <br><br><br>
 ![](https://user-images.githubusercontent.com/37931902/57179545-faf6e380-6eb9-11e9-9b4f-cb6e7287cc53.png)
+
 By looking at the gap between horizontal black lines which shows the min and max value for each scheduler, _MLFQ(lev)_ has the maximum variance compared to others.
 
 <br><br><br>
