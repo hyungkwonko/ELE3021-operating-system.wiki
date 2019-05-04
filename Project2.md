@@ -581,8 +581,6 @@ void init_pass(void) {
 }
 ```
 
-<br><br><br>
-
 ### Test file register & modification
 To test our code, `Makefile` and `test_scheduler.c` were also modified a little bit (miscellaneous). A full code can be found [here](https://hconnect.hanyang.ac.kr/2019_ELE3021_13095/2019_ELE3021_2014018940/tree/master/hkko-xv6 "ref3").
 
