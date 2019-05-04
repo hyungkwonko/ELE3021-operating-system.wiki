@@ -603,21 +603,19 @@ I ran the `test_scheduler()` user program 10 times. The table below describes th
 This shows that _STRD(5), STRD(15), MLFQ, Default_ running process follow well with given condition, but somehow _MLFQ(lev)_ is not. I guess calling system call `getlev()` and counting down the number for each level makes the system slow, has less count in the end. But I am not sure what has caused this. I also made a bar chart and a pie chart based on the above table for easy understanding.
 
 <br><br><br>
-
-<img src="https://user-images.githubusercontent.com/37931902/57179545-faf6e380-6eb9-11e9-9b4f-cb6e7287cc53.png" width=650"  style="padding:1px;border:thin solid black;"/>
+![](https://user-images.githubusercontent.com/37931902/57179545-faf6e380-6eb9-11e9-9b4f-cb6e7287cc53.png)
 By looking at the gap between horizontal black lines which shows the min and max value for each scheduler, _MLFQ(lev)_ has the maximum variance compared to others.
 
 <br><br><br>
-
-<img src="https://user-images.githubusercontent.com/37931902/57179547-fc281080-6eb9-11e9-8d8f-b7bd803976d1.png" width=650"  style="padding:1px;border:thin solid black;"/>
+![](https://user-images.githubusercontent.com/37931902/57179547-fc281080-6eb9-11e9-8d8f-b7bd803976d1.png)
 
 <br><br><br>
 
-## *Conclusion* :white_check_mark: 
+## *Conclusion* ✅ 
 In my algorithm, there might be some errors since _MLFQ(lev)_ was not act as we planned. But most of them follow the basic principle well.
 <br><br><br>
 
-## *Reference* :book: 
+## *Reference* 📚 
 - [Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau. 2014. *Operating Systems: Three Easy Pieces* (1.00 ed.). Arpaci-Dusseau Books, pp. 75-96.](http://pages.cs.wisc.edu/~remzi/OSTEP/ "ref1")
 - [xv6: Implementing a Simple Priority Scheduling Policy (Youtube Video)](https://www.youtube.com/watch?v=DZ0-GMtOtEc&list=PLrYtVwt5XyvenaqRLNEFMD5uxswTpYwmN&index=7 "ref2")
 <br><br><br>
