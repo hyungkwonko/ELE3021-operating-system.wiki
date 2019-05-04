@@ -84,44 +84,44 @@ The system calls we are going to set up are:
 For successful implementation, we need to take care of 6 different files:
 1. `defs.h` - define functions
 ```c
-int getlev(void)
-int cpu_share(int)
-int run_MLFQ(void)
+int getlev(void);
+int cpu_share(int);
+int run_MLFQ(void);
 ```
 
 2. `syscall.h` - define new system calls
 ```c
-SYS_getlev
-SYS_cpu_share
-SYS_run_MLFQ
+SYS_getlev;
+SYS_cpu_share;
+SYS_run_MLFQ;
 ```
 
 3. `syscall.c` - register new system calls (need to insert two lines for each system call)
 ```c
-sys_cpu_share
-sys_getlev
-sys_run_MLFQ
+sys_cpu_share;
+sys_getlev;
+sys_run_MLFQ;
 ```
 
 4. `sysproc.c` - implement new system calls
 ```c
-sys_cpu_share
-sys_getlev
-run_MLFQ
+sys_cpu_share;
+sys_getlev;
+run_MLFQ;
 ```
 
 5. `user.h` - register functions
 ```c
-int getlev(void)
-int cpu_share(int)
-int run_MLFQ(void)
+int getlev(void);
+int cpu_share(int);
+int run_MLFQ(void);
 ```
 
 6. `usys.h` - register new system calls
 ```c
-SYSCALL(getlev)
-SYSCALL(cpu_share)
-SYSCALL(run_MLFQ)
+SYSCALL(getlev);
+SYSCALL(cpu_share);
+SYSCALL(run_MLFQ);
 ```
 
 ### Core implementation
