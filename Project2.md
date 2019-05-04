@@ -125,7 +125,7 @@ SYSCALL(run_MLFQ)
 ```
 
 ### Core implementation
-Core implementations are done mainly on `proc.h` and `proc.c`. We added some additional variables that MLFQ scheduling algorithm and Stride scheduling algorithm require. Four existing functions are modified; `allocproc`, `userinit`, `exit` and `scheduler`. Likewise seven functions that we made are added to help implement the right scheduling algorithm.
+Core implementations are done mainly on `proc.h` and `proc.c`. We added some additional variables that MLFQ scheduling algorithm and Stride scheduling algorithm require. Four existing functions are modified; `allocproc`, `userinit`, `exit` and `scheduler`. Likewise, seven functions that we made are added to help implement the right scheduling algorithm.
 
 **1. proc.h**
 
@@ -604,12 +604,12 @@ This shows that _STRD(5), STRD(15), MLFQ, Default_ running process follow well w
 
 <br><br><br>
 
-<img src="/uploads/f4f4853799f7f16295b7c5d2c1e83c55/Rplot.png" width=650" style="padding:1px;border:thin solid black;"/>
+<img src="https://user-images.githubusercontent.com/37931902/57179545-faf6e380-6eb9-11e9-9b4f-cb6e7287cc53.png" width=650" style="padding:1px;border:thin solid black;"/>
 By looking at the gap between horizontal black lines which shows the min and max value for each scheduler, _MLFQ(lev)_ has the maximum variance compared to others.
 
 <br><br><br>
 
-<img src="/uploads/521114dbae50c52b5467526fb8f3d570/Rplot01.png" width=650">
+<img src="https://user-images.githubusercontent.com/37931902/57179547-fc281080-6eb9-11e9-8d8f-b7bd803976d1.png" width=650">
 
 <br><br><br>
 
