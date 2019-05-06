@@ -1,13 +1,13 @@
 # [](#header-1)<span style="color:#088A08"> *Operating System Project1: Simple user-level unix shell* </span>
 
-## *Design Goal :goal:*
+## *Design Goal 🥅*
 To design a new simple user-level Unix shell.
 
 <br><br><br>
 
 ## *Background Information :information_source:*
 ### Unix Shell
-  - Shell is a user interface for access to an operating system’s services.Shell receives User’s commands and passes on to the Kernel and get responses.
+  - Shell is a user interface for access to an operating system’s services. Shell receives User’s commands and passes on to the Kernel and get responses.
   - Basically, shell operates in this way
 1. User types command to the prompt.
 2. Shell creates a child process.
@@ -201,12 +201,12 @@ void myfork(char *cmd0, char **cmd) {
 
 ## *System Evaluation :squid:*
 - Basic commands on interactive mode
-<img src="/uploads/4848c232f5788a14cf176c2166b13d5f/fig1.png" width=650">
+<img src="https://user-images.githubusercontent.com/37931902/57212549-0879ae00-701f-11e9-8162-64acd4a63d67.png" width=650">
 
 <br>
 
 - Multiple commands work in the same line
-<img src="/uploads/a9d8b6f7ebd2c4dc4db3329cf6bc6279/fig2.png" width=650">
+<img src="https://user-images.githubusercontent.com/37931902/57212545-07e11780-701f-11e9-8a5f-05ba2f790435.png" width=650">
 
 <br>
 
@@ -223,12 +223,12 @@ The text le is located in src directory.
 <br>
 
 - Batch mode
-<img src="/uploads/1c9ef495211218af9f45f648750a01b3/fig3.png" width=650">
+<img src="https://user-images.githubusercontent.com/37931902/57212546-0879ae00-701f-11e9-915f-e878736b5d72.png" width=650">
 
 <br>
 
 - Quit command
-<img src="/uploads/621e7bb450504309ea9b8d7edb9d9080/fig4.png" width=650">
+<img src="https://user-images.githubusercontent.com/37931902/57212547-0879ae00-701f-11e9-8f9a-00b8095e54ce.png" width=650">
 
 <br><br><br>
 
