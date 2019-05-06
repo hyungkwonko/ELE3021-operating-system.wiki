@@ -11,10 +11,10 @@ To design a new simple user-level Unix shell.
   - Basically, shell operates in this way
 1. User types command to the prompt.
 2. Shell creates a child process.
-3. Child process execute the command.
+3. Child process executes the command.
 
-### Shell can be run in two ways : Interactive mode & Batch mode
-  1. In interactive mode, shell displays a prompt and user types in a command at the prompt.
+### Shell can be run in two ways: Interactive mode & Batch mode
+  1. In interactive mode, the shell displays a prompt and user types in command at the prompt.
 
 ```
 $ ./ shell
@@ -27,7 +27,7 @@ prompt > quit
 $
 ```
 
-  2. In batch mode, shell is started by specifying a batch file on its command line. The batch file contains the list of commands that should be executed.
+  2. In batch mode, the shell is started by specifying a batch file on its command line. The batch file contains the list of commands that should be executed.
 
 ```
 $ vi [ batchfile ]
@@ -49,15 +49,15 @@ $
 <br><br><br>
 
 ## *Implementation :mag:*
-- Shell handles command following these protocol:
-  1. get line
+- Shell handles command following these protocols:
+  1. get a line
   2. trim white space (at the left and right end of the line)
   3. parse the line with ';'
   4. parse each command with space(e.g. ls -al = ls, -al)
 
 <br>
 
-- function to get line
+- function to get a line
 
 ```c
 /*
@@ -167,7 +167,7 @@ char **get_parsed2(char *input, int *bsize, int *ix) {
 
 <br>
 
-Once the parsing process is done, process `fork` and the child process will `exec` the command.
+Once the parsing process is done, the process `fork` and the child process will `exec` the command.
 
 ```c
 /*
@@ -201,12 +201,12 @@ void myfork(char *cmd0, char **cmd) {
 
 ## *System Evaluation :squid:*
 - Basic commands on interactive mode
-<img src="https://user-images.githubusercontent.com/37931902/57212549-0879ae00-701f-11e9-8162-64acd4a63d67.png" width=650">
+![](https://user-images.githubusercontent.com/37931902/57212549-0879ae00-701f-11e9-8162-64acd4a63d67.png)
 
 <br>
 
 - Multiple commands work in the same line
-<img src="https://user-images.githubusercontent.com/37931902/57212545-07e11780-701f-11e9-8a5f-05ba2f790435.png" width=650">
+![](https://user-images.githubusercontent.com/37931902/57212545-07e11780-701f-11e9-8a5f-05ba2f790435.png)
 
 <br>
 
@@ -223,12 +223,12 @@ The text le is located in src directory.
 <br>
 
 - Batch mode
-<img src="https://user-images.githubusercontent.com/37931902/57212546-0879ae00-701f-11e9-915f-e878736b5d72.png" width=650">
+![](https://user-images.githubusercontent.com/37931902/57212546-0879ae00-701f-11e9-915f-e878736b5d72.png)
 
 <br>
 
 - Quit command
-<img src="https://user-images.githubusercontent.com/37931902/57212547-0879ae00-701f-11e9-8f9a-00b8095e54ce.png" width=650">
+![](https://user-images.githubusercontent.com/37931902/57212547-0879ae00-701f-11e9-8f9a-00b8095e54ce.png)
 
 <br><br><br>
 
