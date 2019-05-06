@@ -201,11 +201,13 @@ void myfork(char *cmd0, char **cmd) {
 
 ## *System Evaluation :squid:*
 - Basic commands on interactive mode
+
 ![](https://user-images.githubusercontent.com/37931902/57212549-0879ae00-701f-11e9-8162-64acd4a63d67.png)
 
 <br>
 
 - Multiple commands work in the same line
+
 ![](https://user-images.githubusercontent.com/37931902/57212545-07e11780-701f-11e9-8a5f-05ba2f790435.png)
 
 <br>
@@ -223,11 +225,13 @@ The text le is located in src directory.
 <br>
 
 - Batch mode
+
 ![](https://user-images.githubusercontent.com/37931902/57212546-0879ae00-701f-11e9-915f-e878736b5d72.png)
 
 <br>
 
 - Quit command
+
 ![](https://user-images.githubusercontent.com/37931902/57212547-0879ae00-701f-11e9-8f9a-00b8095e54ce.png)
 
 <br><br><br>
