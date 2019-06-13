@@ -45,13 +45,13 @@ struct inode {
 <br>
 
 ### b) Design for Milestone 1
-<img src="/uploads/c7354549f54ad888a6c529deeae49e6d/img1.png" width=750">
+<img src="https://user-images.githubusercontent.com/37931902/59430129-67032a80-8e1c-11e9-9b49-a254e785ba94.png" width=750">
 The design followed the above image in the homework assignment. With this detail, `bmap` and `itrunc` were modified to be able to accommodate and release bigger files in a single inode. In the current xv6 version, only direct and indirect blocks are implemented. Therefore, two direct blocks were changed to doubly indirect block and triple indirect block respectively.
 
-<img src="/uploads/acaaec6ef7b1b0eb42947249d77d18b7/img3.png" width=750">
+<img src="https://user-images.githubusercontent.com/37931902/59430127-67032a80-8e1c-11e9-8b58-a287872cd27b.png" width=750">
 - An example when `bn` = 130.
 
-<img src="/uploads/fbd27e4d1b5268caccd3b1aa2a8fbc51/img4.png" width=750">
+<img src="https://user-images.githubusercontent.com/37931902/59430128-67032a80-8e1c-11e9-857a-258856b77cb5.png" width=750">
 - An example when `bn` = 2,000,000.
 
 <br><br><br>
@@ -66,6 +66,8 @@ sssssss.
 
 ## implementation
 Some parameters in several files in xv6 are changed to implement doubly indirect and triple indirect blocks. Tips in the homework document were useful. Also, the test program, `test_hugefile.c` was registered the same way as before. 
+
+<br>
 
 ### Basic implementation
 
@@ -316,7 +318,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 
 ### Milestone1
 
-<img src="/uploads/29d0f55cf38c1d0ecc0de3c1ea6efca6/img2.png" width=750">
+<img src="https://user-images.githubusercontent.com/37931902/59430126-666a9400-8e1c-11e9-9724-63df5efbbf9d.png" width=750">
 
 <br>
 
