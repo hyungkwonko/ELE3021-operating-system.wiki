@@ -30,12 +30,7 @@ struct inode {
   int ref; // the number of pointers referring to the in-memory inode
   struct sleeplock lock;
   int flags; // invalid (0) / valid (I_VALID)
-  short type; // from below = copies
-  short major;
-  short minor;
-  short nlink;
-  uint size;
-  uint addrs[NDIRECT+1];
+  (...) // from below = copies
 };
 ```
 
