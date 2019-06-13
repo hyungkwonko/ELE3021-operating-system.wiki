@@ -1,0 +1,335 @@
+# [](#header-1)<span style="color:#088A08"> *Operating System Project4: File System :file_folder:* </span>
+
+## *Design Goal :goal:*
+The goal of this project is to expand the maximum size of a file and implement the sync system call in xv6.
+
+<br><br><br>
+
+## *The First Milestone: Expand the maximum size of a file :green_book:*
+
+<br>
+
+### a) inode in xv6
+There are two types of inodes in xv6, in memory inode(`inode`), and on disk inode(`dinode`). 
+
+1. On-disk data structure: Contains a file’s size and list of data block numbers.
+```c
+struct dinode {
+  short type; // free(0)/ file/ directory/ special file(device)
+  short major;
+  short minor;
+  short nlink; // the number of directory entries that refer to this inode
+  uint size; // the number of bytes of content in the file
+  uint addrs[NDIRECT+1]; // an array of block numbers of the file
+};
+```
+
+2. In-memory inode: Contains a copy of the on-disk inode with extra information. As we can see, additional infos like dev, inum ref, lock flags are included in in-memory inode. Others are the exact copy from on-disk inode.
+```c
+struct inode {
+  uint dev; // device number
+  uint inum; // n-th inode on the disk
+  int ref; // the number of pointers referring to the in-memory inode
+  struct sleeplock lock;
+  int flags; // invalid (0) / valid (I_VALID)
+  short type; // from below = copies
+  short major;
+  short minor;
+  short nlink;
+  uint size;
+  uint addrs[NDIRECT+1];
+};
+```
+
+
+<br>
+
+### b) Design for Milestone 1
+<img src="/uploads/c7354549f54ad888a6c529deeae49e6d/img1.png" width=750">
+The design followed the above image in the homework assignment. With this detail, `bmap` and `itrunc` were modified to be able to accommodate and release bigger files in a single inode. In the current xv6 version, only direct and indirect blocks are implemented. Therefore, two direct blocks were changed to doubly indirect block and triple indirect block respectively.
+
+<img src="/uploads/acaaec6ef7b1b0eb42947249d77d18b7/img3.png" width=750">
+- An example when `bn` = 130.
+
+<img src="/uploads/fbd27e4d1b5268caccd3b1aa2a8fbc51/img4.png" width=750">
+- An example when `bn` = 2,000,000.
+
+<br><br><br>
+
+
+## *The Second Milestone: Implement the sync system call :green_book:*
+sssssss.
+
+
+<br><br><br>
+
+
+## implementation
+Some parameters in several files in xv6 are changed to implement doubly indirect and triple indirect blocks. Tips in the homework document were useful. Also, the test program, `test_hugefile.c` was registered the same way as before. 
+
+### Basic implementation
+
+#### fs.h
+```c
+#define XDIRECT 12 //** original NDIRECT
+#define NDIRECT (XDIRECT-2)
+#define NINDIRECT (BSIZE / sizeof(uint))  //128 = 128*512B/1024 = 64KB
+#define NDINDIRECT (NINDIRECT*NINDIRECT)  //128*128 = ...       = 8MB
+#define NTINDIRECT (NDINDIRECT*NINDIRECT) //128*128*128 = ...   = 1GB
+#define MAXFILE (NDIRECT + NINDIRECT + NDINDIRECT + NTINDIRECT) // sum
+```
+- In this file system, a single inode can hold up to more than 1GB.
+
+```c
+38:
+uint addrs[XDIRECT+1]; //** XDIRECT = 12
+```
+
+<br>
+
+#### param.h
+```c
+#define FSSIZE 40000
+```
+- The parameter `FSSIZE` was changed from 1000 to 40000 to allow bigger files.
+
+<br>
+
+#### file.h
+```c
+25:
+uint addrs[XDIRECT+1]; //** XDIRECT = 12
+```
+
+<br>
+
+### Core implementation
+
+#### fs.c - bmap
+```c
+  uint *a2, a_idx, a2_idx;
+  struct buf *bp2;
+```
+- These variables are declared only when needed. Since it returns if `bn` < `NINDIRECT`, it will never be used in that case.
+
+```c
+  if(bn < NDINDIRECT){
+    if((addr = ip->addrs[NDIRECT+1]) == 0)
+      ip->addrs[NDIRECT+1] = addr = balloc(ip->dev); 
+    
+    // ** read first indirect block
+    bp = bread(ip->dev, addr);
+    a = (uint*) bp->data; //** make it as integer pointer
+    a_idx = bn / NINDIRECT;
+```
+- If bn = 130, 130 / 128 = 1. Therefore, the second block in the first indirect level will be used since the index starts from 0.
+
+```c
+    if((addr = a[a_idx]) == 0){
+      a[a_idx] = addr = balloc(ip->dev);
+      log_write(bp);
+    }
+    // ** read data block
+    bp2 = bread(ip->dev, addr);
+    a2 = (uint*) bp2->data;
+    a2_idx = bn % NINDIRECT;
+```
+- If bn = 130, 130 % 128 = 2. Therefore, the third block in the second level will be used with the same reason as above.
+
+```c    
+    if((addr = a2[a2_idx]) == 0){
+      a2[a2_idx] = addr = balloc(ip->dev);
+      log_write(bp2);
+    }
+    brelse(bp2);
+    brelse(bp);
+    return addr;
+  }
+```
+- The releasing order of buffer should be kept I believe. But no error occured when I changed it. (I think it is strange,,,)
+
+```c
+  bn -= NDINDIRECT;
+  // ** variables are declared only if required
+  uint *a3, a3_idx;
+  struct buf *bp3;
+```
+- More variables are added.
+
+```
+  if(bn < NTINDIRECT){
+    if((addr = ip->addrs[NDIRECT+2]) == 0)
+      ip->addrs[NDIRECT+2] = addr = balloc(ip->dev);
+    // ** read first indirect block
+    bp = bread(ip->dev, addr);
+    a = (uint*) bp->data;
+    a_idx = bn / NDINDIRECT; // ** bn / 16348(128*128)
+    if((addr = a[a_idx]) == 0){
+      a[a_idx] = addr = balloc(ip->dev);
+      log_write(bp);
+    }
+```
+- If bn = 2000000, 2000000 / 16348 = 122. So the 123rd block in the first indirect level will be used.
+
+```c
+    // ** read second indirect block
+    bp2 = bread(ip->dev, addr);
+    a2 = (uint*) bp2->data;
+    a2_idx = (bn % NDINDIRECT) / NINDIRECT; // ** bn % 16348 / 128
+    if((addr = a2[a2_idx]) == 0){
+      a2[a2_idx] = addr = balloc(ip->dev);
+      log_write(bp2);
+    }
+```
+- If bn = 2000000, (2000000 % 16348) / 128 = 43. So the 44th block in the second indirect level will be used.
+
+```c
+    // ** read data block 
+    bp3 = bread(ip->dev, addr);
+    a3 = (uint*) bp3->data;
+    a3_idx = (bn % NDINDIRECT) % NINDIRECT; // ** (bn % 16348) % 128
+```
+- If bn = 2000000, (2000000 % 16348) % 128 = 40. So the 41st block in the third indirect level will be used.
+
+```c
+    brelse(bp3);
+    brelse(bp2);
+    brelse(bp);
+    return addr;
+  }
+  panic("bmap: out of range");
+```
+- The system gets paniced if it goes beyond the implemented limitation.
+
+<br>
+
+#### fs.c - itrunc
+```c
+  int i, j, k;
+  struct buf *bp, *bp2, *bp3;
+  uint *a, *a2, *a3;
+```
+- Variables are added at first.
+
+```c  
+  for(i = 0; i < NDIRECT; i++){
+    if(ip->addrs[i]){
+      bfree(ip->dev, ip->addrs[i]);
+      ip->addrs[i] = 0;
+    }
+  }
+```
+- Free direct blocks first, only if they are being used.
+
+```c
+  // ** first indirect
+  if(ip->addrs[NDIRECT]){
+    bp = bread(ip->dev, ip->addrs[NDIRECT]);
+    a = (uint*)bp->data;
+    for(j = 0; j < NINDIRECT; j++){
+      if(a[j]) {
+        bfree(ip->dev, a[j]);
+        a[j] = 0;
+      }
+    }
+    brelse(bp);
+    bp = 0;
+    bfree(ip->dev, ip->addrs[NDIRECT]);
+    ip->addrs[NDIRECT] = 0;
+  }
+```
+- Next, free singly indirect blocks , only if they are being used.
+
+```c
+  // ** second indirect
+  if(ip->addrs[NDIRECT+1]){ // ** if it is being used
+    bp = bread(ip->dev, ip->addrs[NDIRECT+1]);
+    a = (uint*)bp->data;
+    for(i = 0; i < NINDIRECT; i++){
+      if(a[i]){ // ** if it is being used
+        bp2 = bread(ip->dev, a[i]);
+        a2 = (uint*)bp2->data;
+        for(j = 0; j < NINDIRECT; j++){
+          if(a2[j]){ // ** if it is being used
+            bfree(ip->dev, a2[j]); // ** free second indirect block
+            a2[j] = 0; // ** clean up
+          }
+        }
+        brelse(bp2);
+        bfree(ip->dev, a[i]); // ** free first indirect block
+        a[i] = 0; // ** clean up
+      }
+    }
+    brelse(bp);
+    bp = 0; // ** clean up
+    bfree(ip->dev, ip->addrs[NDIRECT+1]); // ** free block
+    ip->addrs[NDIRECT+1] = 0; // ** clean up
+  }
+```
+- Likewise, free doubly indirect blocks , only if they are being used.
+
+```c  
+  // ** third indirect
+  if(ip->addrs[NDIRECT+2]){
+    bp = bread(ip->dev, ip->addrs[NDIRECT+2]);
+    a = (uint*)bp->data;
+    for(i = 0; i < NINDIRECT; i++){
+      if(a[i]){
+        bp2 = bread(ip->dev, a[i]);
+        a2 = (uint*)bp2->data;
+        for(j = 0; j < NINDIRECT; j++){
+          if(a2[j]){
+            bp3 = bread(ip->dev, a2[j]);
+            a3 = (uint*)bp3->data;
+            for(k = 0; k < NINDIRECT; k++){
+              if(a3[k]){
+                bfree(ip->dev, a3[k]); // ** free third indirect
+                a3[k] = 0; // ** clean up
+              }
+            }
+            brelse(bp3);
+            bfree(ip->dev, a2[j]); // ** free second indirect
+            a2[j] = 0; // ** clean up
+          }
+        }
+        brelse(bp2);
+        bfree(ip->dev, a[i]); // ** free first indirect 
+        a[i] = 0; // ** clean up
+      }
+    }
+    brelse(bp);
+    bfree(ip->dev, ip->addrs[NDIRECT+2]);
+    ip->addrs[NDIRECT+2] = 0;
+  }
+```
+- Likewise, free triple indirect blocks , only if they are being used.
+
+```c  
+  ip->size = 0;
+  iupdate(ip); // ** update inode
+```
+- Update inode and end the truncation.
+
+<br><br><br>
+
+## *Conclusion :white_check_mark:*
+
+### Milestone1
+
+<img src="/uploads/29d0f55cf38c1d0ecc0de3c1ea6efca6/img2.png" width=750">
+
+<br>
+
+### Milestone2
+be done by tomorrow.
+
+<br><br><br>
+
+## *Reference :book:*
+[1] Russ Cox, Frans Kaashoek and Robert Morris, "xv6 a simple, Unix-like teaching operating system", August 29, 2017, online access: https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev10.pdf
+
+<br><br><br>
+
+## *Question :question:*
+
+<br><br><br>
