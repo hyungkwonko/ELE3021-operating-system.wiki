@@ -1,6 +1,6 @@
 # [](#header-1)<span style="color:#088A08"> *Operating System Project4: File System :file_folder:* </span>
 
-## *Design Goal :goal:*
+## *Design Goal 🥅 *
 The goal of this project is to expand the maximum size of a file and implement the sync system call in xv6.
 
 <br><br><br>
