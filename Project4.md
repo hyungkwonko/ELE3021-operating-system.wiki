@@ -41,17 +41,15 @@ struct inode {
 };
 ```
 
-
 <br>
 
 ### b) Design for Milestone 1
-<img src="https://user-images.githubusercontent.com/37931902/59430129-67032a80-8e1c-11e9-9b49-a254e785ba94.png" width=750">
-The design followed the above image in the homework assignment. With this detail, `bmap` and `itrunc` were modified to be able to accommodate and release bigger files in a single inode. In the current xv6 version, only direct and indirect blocks are implemented. Therefore, two direct blocks were changed to doubly indirect block and triple indirect block respectively.
+![img1](https://user-images.githubusercontent.com/37931902/59430129-67032a80-8e1c-11e9-9b49-a254e785ba94.png)The design followed the above image in the homework assignment. With this detail, `bmap` and `itrunc` were modified to be able to accommodate and release bigger files in a single inode. In the current xv6 version, only direct and indirect blocks are implemented. Therefore, two direct blocks were changed to doubly indirect block and triple indirect block respectively.
 
-<img src="https://user-images.githubusercontent.com/37931902/59430127-67032a80-8e1c-11e9-8b58-a287872cd27b.png" width=750">
+![img3](https://user-images.githubusercontent.com/37931902/59430127-67032a80-8e1c-11e9-8b58-a287872cd27b.png)
 - An example when `bn` = 130.
 
-<img src="https://user-images.githubusercontent.com/37931902/59430128-67032a80-8e1c-11e9-857a-258856b77cb5.png" width=750">
+![img4](https://user-images.githubusercontent.com/37931902/59430128-67032a80-8e1c-11e9-857a-258856b77cb5.png)
 - An example when `bn` = 2,000,000.
 
 <br><br><br>
@@ -318,7 +316,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 
 ### Milestone1
 
-<img src="https://user-images.githubusercontent.com/37931902/59430126-666a9400-8e1c-11e9-9724-63df5efbbf9d.png" width=750">
+![img2](https://user-images.githubusercontent.com/37931902/59430126-666a9400-8e1c-11e9-9724-63df5efbbf9d.png)
 
 <br>
 
