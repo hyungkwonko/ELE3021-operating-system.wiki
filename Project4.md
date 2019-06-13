@@ -307,7 +307,8 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 
 ## *Conclusion :white_check_mark:*
 
-### Milestone1: The `i` is changed a little bit from test to test not to print out too many comments.
+### Milestone1
+The `i` is changed a little bit from test to test not to print out too many comments.
 
 ![img2](https://user-images.githubusercontent.com/37931902/59430126-666a9400-8e1c-11e9-9724-63df5efbbf9d.png)
 
