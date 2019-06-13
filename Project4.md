@@ -44,11 +44,11 @@ struct inode {
 ### b) Design for Milestone 1
 ![img1](https://user-images.githubusercontent.com/37931902/59430129-67032a80-8e1c-11e9-9b49-a254e785ba94.png)The design followed the above image in the homework assignment. With this detail, `bmap` and `itrunc` were modified to be able to accommodate and release bigger files in a single inode. In the current xv6 version, only direct and indirect blocks are implemented. Therefore, two direct blocks were changed to doubly indirect block and triple indirect block respectively.
 
-![img3](https://user-images.githubusercontent.com/37931902/59430127-67032a80-8e1c-11e9-8b58-a287872cd27b.png)
-- An example when `bn` = 130.
+![img3](https://user-images.githubusercontent.com/37931902/59443882-c458a500-8e37-11e9-9932-20d389b15982.png)
+- An example when `bn` = 10 + 128 + **130**.
 
-![img4](https://user-images.githubusercontent.com/37931902/59430128-67032a80-8e1c-11e9-857a-258856b77cb5.png)
-- An example when `bn` = 2,000,000.
+![img4](https://user-images.githubusercontent.com/37931902/59443879-c3277800-8e37-11e9-82ff-2e3ccc1e8802.png)
+- An example when `bn` = 10 + 128 + 128*128 + **2,000,000**.
 
 <br><br><br>
 
@@ -120,7 +120,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
     a = (uint*) bp->data; //** make it as integer pointer
     a_idx = bn / NINDIRECT;
 ```
-- If bn = 130, 130 / 128 = 1. Therefore, the second block in the first indirect level will be used since the index starts from 0.
+- If bn = 10 + 128 + **130**, 130 / 128 = 1. Therefore, the second block in the first indirect level will be used since the index starts from 0.
 
 ```c
     if((addr = a[a_idx]) == 0){
@@ -132,7 +132,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
     a2 = (uint*) bp2->data;
     a2_idx = bn % NINDIRECT;
 ```
-- If bn = 130, 130 % 128 = 2. Therefore, the third block in the second level will be used with the same reason as above.
+- If bn = 10 + 128 + **130**, 130 % 128 = 2. Therefore, the third block in the second level will be used with the same reason as above.
 
 ```c    
     if((addr = a2[a2_idx]) == 0){
@@ -167,7 +167,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
       log_write(bp);
     }
 ```
-- If bn = 2000000, 2000000 / 16348 = 122. So the 123rd block in the first indirect level will be used.
+- If bn = 10 + 128 + 128*128 + **2,000,000**, 2000000 / 16348 = 122. So the 123rd block in the first indirect level will be used.
 
 ```c
     // ** read second indirect block
@@ -179,7 +179,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
       log_write(bp2);
     }
 ```
-- If bn = 2000000, (2000000 % 16348) / 128 = 43. So the 44th block in the second indirect level will be used.
+- If bn = 10 + 128 + 128*128 + **2,000,000**, (2000000 % 16348) / 128 = 43. So the 44th block in the second indirect level will be used.
 
 ```c
     // ** read data block 
@@ -187,7 +187,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
     a3 = (uint*) bp3->data;
     a3_idx = (bn % NDINDIRECT) % NINDIRECT; // ** (bn % 16348) % 128
 ```
-- If bn = 2000000, (2000000 % 16348) % 128 = 40. So the 41st block in the third indirect level will be used.
+- If bn = 10 + 128 + 128*128 + **2,000,000**, (2000000 % 16348) % 128 = 40. So the 41st block in the third indirect level will be used.
 
 ```c
     brelse(bp3);
