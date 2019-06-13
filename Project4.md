@@ -7,8 +7,6 @@ The goal of this project is to expand the maximum size of a file and implement t
 
 ## *The First Milestone: Expand the maximum size of a file :green_book:*
 
-<br>
-
 ### a) inode in xv6
 There are two types of inodes in xv6, in memory inode(`inode`), and on disk inode(`dinode`). 
 
