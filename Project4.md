@@ -154,7 +154,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 ```
 - More variables are added.
 
-```
+```c
   if(bn < NTINDIRECT){
     if((addr = ip->addrs[NDIRECT+2]) == 0)
       ip->addrs[NDIRECT+2] = addr = balloc(ip->dev);
