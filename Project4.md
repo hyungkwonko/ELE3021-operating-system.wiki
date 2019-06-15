@@ -34,10 +34,12 @@ struct inode {
 };
 ```
 
+
 <br>
 
 ### b) Design for Milestone 1
-![img1](https://user-images.githubusercontent.com/37931902/59430129-67032a80-8e1c-11e9-9b49-a254e785ba94.png)The design followed the above image in the homework assignment. With this detail, `bmap` and `itrunc` were modified to be able to accommodate and release bigger files in a single inode. In the current xv6 version, only direct and indirect blocks are implemented. Therefore, two direct blocks were changed to doubly indirect block and triple indirect block respectively.
+![img1](https://user-images.githubusercontent.com/37931902/59430129-67032a80-8e1c-11e9-9b49-a254e785ba94.png)
+The design followed the above image in the homework assignment. With this detail, `bmap` and `itrunc` were modified to be able to accommodate and release bigger files in a single inode. In the current xv6 version, only direct and indirect blocks are implemented. Therefore, two direct blocks were changed to doubly indirect block and triple indirect block respectively.
 
 ![img3](https://user-images.githubusercontent.com/37931902/59443882-c458a500-8e37-11e9-9932-20d389b15982.png)
 - An example when `bn` = 10 + 128 + **130**.
@@ -45,22 +47,85 @@ struct inode {
 ![img4](https://user-images.githubusercontent.com/37931902/59443879-c3277800-8e37-11e9-82ff-2e3ccc1e8802.png)
 - An example when `bn` = 10 + 128 + 128*128 + **2,000,000**.
 
+
 <br><br><br>
 
 
 ## *The Second Milestone: Implement the sync system call :green_book:*
-sssssss.
+### a) Current system in xv6
+The commit of xv6 starts when a thread records all the data blocks in the transaction, and the other threads are not in the middle of a commit. Xv6 says that it write a few blocks at a time to avoid exceeding the maximum log transaction size, including i-node, indirect block, allocation blocks, and 2 blocks of slop for non-aligned writes.
+
+```c
+void
+end_op(void)
+{
+  (...)
+  if(log.outstanding == 0){
+  do_commit = 1;
+  log.committing = 1;
+  }
+```
+- if the flag `do_commit` is set,
+
+```c
+  (...)
+  if(do_commit){
+  commit();
+  (...)
+  }
+}
+```
+- commit begins.
+
+```c
+static void
+commit()
+{
+  if (log.lh.n > 0) {
+  write_log(); // Write modified blocks from cache to log
+  write_head(); // Write header to disk -- the real commit
+  install_trans(); // Now install writes to home locations
+  log.lh.n = 0;
+  write_head(); // Erase the transaction from the log
+}
+```
+- Everything is written to the disk level. We need to modify this part.
+
+<br>
+
+### b) Design for Milestone 2
+![img5](https://user-images.githubusercontent.com/37931902/59549939-cdfd1c80-8f9f-11e9-9e26-df4e7ef26de6.png)
+
+#### begin_op()
+Originally, it checks some status of log region before logging starts. **It should also check that the log header's n is full or not.**
+
+<br>
+
+#### end_op()
+In `end_op()`, it always write to the disk region if do_commit flag is set. There should be another flag to check whether the log region is full so it can call `sync()` system call.
+
+```c
+if(do_commit){
+  // call commit w/o holding locks, since not allowed
+  // to sleep with locks.
+  commit();
+  acquire(&log.lock);
+  log.committing = 0;
+  wakeup(&log);
+  release(&log.lock);
+}
+```
 
 
 <br><br><br>
 
 
-## *Implementation ㊙️*
+## *Implementation :secret:*
 Some parameters in several files in xv6 are changed to implement doubly indirect and triple indirect blocks. Tips in the homework document were useful. Also, the test program, `test_hugefile.c` was registered the same way as before. 
 
 <br>
 
-### Basic implementation
+### Basic implementation: milestone 1
 
 #### fs.h
 ```c
@@ -96,7 +161,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 
 <br>
 
-### Core implementation
+### Core implementation: milestone 1
 
 #### fs.c - bmap
 ```c
@@ -303,19 +368,174 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 ```
 - Update inode and end the truncation.
 
+<br>
+
+### Basic implementation: milestone 2
+For implementation, we need to take care of 6 files:
+
+1. `defs.h` - define functions
+```c
+int sync(void);
+```
+
+2. `syscall.h` - define new system calls
+```c
+#define SYS_sync
+```
+
+3. `syscall.c` - register new system calls (need to insert two lines for each system call)
+```c
+115:
+extern int sys_sync(void);
+148:
+[SYS_sync]   sys_sync,
+```
+
+4. `sysfile.c` - implement new system calls
+```c
+int sys_sync(void) { (...) }
+```
+
+5. `user.h` - register functions
+```c
+int sync(void);
+```
+
+6. `usys.h` - register new system calls
+```c
+SYSCALL(sync)
+```
+
+<br>
+
+### Core implementation: milestone 2
+
+#### struct log
+```c
+struct log {
+  (...)
+  int full;
+  struct logheader lh;
+};
+```
+- The integer variable `full` is added to notice the log region is full.
+
+<br>
+
+#### begin_op()
+
+```c
+void
+begin_op(void)
+{
+(...)
+    // ** do not care about multi threaded situation now
+    else if(log.lh.n > (LOGSIZE-1)){
+      // this op might exhaust log space; wait for commit.
+      sleep(&log, &log.lock);
+    }
+  (...)
+}
+```
+- Since we do not care about the multi threaded situation, I just changed a bit so it can sleep if the size it is commiting is too big to handle at once.
+
+<br>
+
+#### commit()
+
+```c
+static void
+commit()
+{
+  if (log.lh.n > 0) {
+    write_log();     // Write modified blocks from cache to log
+    write_head();    // Write header to disk -- the real commit
+    //install_trans(); // Now install writes to home locations
+    //log.lh.n = 0;
+    //write_head();    // Erase the transaction from the log
+  }
+}
+```
+- Three lines are commented out, and they will be called in `sync` system call.
+
+<br>
+
+#### log_write()
+
+```c
+void
+log_write(struct buf *b)
+{
+  (...)
+  if (log.lh.n >= LOGSIZE)
+    panic("too big a transaction");
+```
+- If statement is changed to only consider one condition.
+
+```c
+  (...)
+  if (i == log.lh.n) {
+    log.lh.n++;
+    // ** if it is full, set the flag
+    if(log.lh.n == (LOGSIZE-1))
+      log.full = 1;
+  }
+  b->flags |= B_DIRTY; // prevent eviction
+  release(&log.lock);
+}
+```
+- The variable `log.full` is set to notice that the log is now full, we need to `sync` it to the disk level.
+
+<br>
+
+#### end_op()
+
+```c
+  if(do_commit){
+    // call commit w/o holding locks, since not allowed
+    // to sleep with locks.
+    commit();
+    // ** if log region is full, then call sync()
+    if(log.full)
+     sync();
+  }
+```
+- It can only commit to the log level with modified `commit()`, or to the disk level with `sync` system call.
+
+<br>
+
+#### sync()
+
+```c
+int
+sync(void)
+{
+  if(log.lh.n < (LOGSIZE-1))
+    return -1;
+  if(log.lh.n > (LOGSIZE-1))
+    return -1;
+    
+  install_trans(); // Now install writes to home locations
+  log.lh.n = 0;
+  write_head();    // Erase the transaction from the log
+  return 0;
+}
+```
+- It checks whether it is really full, then flush it to the disk level.
+
 <br><br><br>
 
 ## *Conclusion :white_check_mark:*
 
 ### Milestone1
-The `i` is changed a little bit from test to test not to print out too many comments.
+The integer variable `i` is changed a little bit from test to test not to print out too many comments.
 
 ![img2](https://user-images.githubusercontent.com/37931902/59430126-666a9400-8e1c-11e9-9724-63df5efbbf9d.png)
 
 <br>
 
 ### Milestone2
-be done by tomorrow.
+Test is not done.
 
 <br><br><br>
 
@@ -327,3 +547,4 @@ be done by tomorrow.
 ## *Question :question:*
 
 <br><br><br>
+
