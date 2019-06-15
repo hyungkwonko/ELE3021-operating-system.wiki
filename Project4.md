@@ -125,7 +125,7 @@ Some parameters in several files in xv6 are changed to implement doubly indirect
 
 <br>
 
-### Basic implementation: milestone 1
+### Basic implementation: Milestone 1
 
 #### fs.h
 ```c
@@ -161,7 +161,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 
 <br>
 
-### Core implementation: milestone 1
+### Core implementation: Milestone 1
 
 #### fs.c - bmap
 ```c
@@ -370,7 +370,7 @@ uint addrs[XDIRECT+1]; //** XDIRECT = 12
 
 <br>
 
-### Basic implementation: milestone 2
+### Basic implementation: Milestone 2
 For implementation, we need to take care of 6 files:
 
 1. `defs.h` - define functions
@@ -408,7 +408,7 @@ SYSCALL(sync)
 
 <br>
 
-### Core implementation: milestone 2
+### Core implementation: Milestone 2
 
 #### struct log
 ```c
