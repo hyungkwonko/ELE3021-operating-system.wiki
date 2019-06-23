@@ -1,6 +1,6 @@
 # [](#header-1)<span style="color:#088A08"> *Operating System Project3: Light-weight Process :computer:* </span>
 
-## *Design Goal :goal:*
+## *Design Goal 🥅*
 The goal of this project is to create LWP similar to pthread for xv6.
 
 <br><br><br>
@@ -32,29 +32,28 @@ As suggested above, the goal of this project is to build a light-weight process(
 
 #### c-2) Design for Milestone 2 - First step
 - `thread_create()`: Create a LWP. It sets the stack for each LWPs while they share the address space. It can also be called from another LWP (refer to the second picture below). In case of that, the LWP generated from original LWP will have the same `lwppid`. That means the manager process of two LWPs is the same. All processes and LWPs will have three variables; `pid`, `lwpid` and `lwppid`. First, `pid` is the ID for a process, and the rule of `pid` is applied the same to LWPs. Second, `lwpid` is the ID for LWPs, and the `lwpid` of normal processes will be zero. Last, `lwppid` is the ID for the parent process of given LWP.
-<img src="/uploads/674ddfeb6654fad48e2b1df6a9e24f7d/pic1.PNG" width=750">
-<img src="/uploads/8bb853358d340a066764d19e4cc81239/pic2.PNG" width=750">
+![pic1](https://user-images.githubusercontent.com/37931902/59980421-9e4db480-9630-11e9-81c5-cbd6a7ce7351.PNG)
+![pic2](https://user-images.githubusercontent.com/37931902/59980422-9ee64b00-9630-11e9-9971-32fb3309d7af.PNG)
 
 <br>
 
 - `thread_exit()`: Change the status of LWP as ZOMBIE. It is only called by a LWP not a normal process.
-<img src="/uploads/a2bbc67a98bce7954bed3a9ccc93d01b/pic3.PNG" width=750">
+![pic3](https://user-images.githubusercontent.com/37931902/59980423-9ee64b00-9630-11e9-8053-f07805c10baa.PNG)
 
 <br>
 
 - `thread_join()`: Only the manager process can call `thread_join()`. It will return all resources allocated to a specific LWP. It gets panic if the status of LWP is not ZOMBIE. 
-<img src="/uploads/9ff2e886f8ae971289598f0e95aa3fb3/pic4.PNG" width=750">
+![pic4](https://user-images.githubusercontent.com/37931902/59980414-9db51e00-9630-11e9-9c66-375deb256b96.PNG)
 
 <br>
 
 - To pass the stress test, it is not suitable to allocate an infinite amount of free space for stacks. Instead of growing the size of the stack linearly, we used the freed space to allocate it for the newly made thread. The structure of it is based on the xv6's address space. When there is a free spot, we just give it to the newly made thread so we don't have to grow the total address space for the stack. The first picture is from [1].
-<img src="/uploads/11ce32202fad3ab36ba581145a780575/pic5.png" width=750">
+![pic5](https://user-images.githubusercontent.com/37931902/59980415-9db51e00-9630-11e9-9521-d2174db0189d.png)
 
 <br>
 
 - In the implementation below, the `stable` contains 64 st struct in total which originated from the total number of processes we can run at the same time in xv6. `get_base()` will return where the newly made stack should locate from which it can grow down when `2*PGSIZE` is added. 
-<img src="/uploads/5288a79690724f987e586574b0fa95c3/pic6.png" width=750">
-
+![pic6](https://user-images.githubusercontent.com/37931902/59980416-9db51e00-9630-11e9-8a1c-817257785e36.png)
 
 <br>
 
@@ -64,10 +63,10 @@ As suggested above, the goal of this project is to build a light-weight process(
 - `fork()`: I put another flag, `forked` which is an integer value to notify that it is a LWP forked from a LWP. It is used for a little tuning between the code in this and exit system call. Nothing was added beside it.
 - `exec()`: **implementation not finished**. The LWP that called `exec` should be the one becoming normal process, and other LWPs will be killed and all the resources will be returned by its parent(manager) process. 
 - `sbrk()`: **implementation not finished**. The current implementation of `growproc` in xv6 has a little problem working with LWPs. Since the allocating address space of stacks are not divided with heap which can grow with `sbrk`. But changing all the regardings implementation goes beyond my time and ability for this project, I couldn't finish implementing it. The desired address space is like the image below.
-<img src="/uploads/0f9b2705f5d705e9a32960307051f5c1/pic7.png" width=750">
+![pic7](https://user-images.githubusercontent.com/37931902/59980418-9e4db480-9630-11e9-8996-7dd0e3b8b92d.png)
 
 - `kill()`: I killed all the processes with the given pid as running in the while loop. Instead of stepping out at the moment it founds the one, I made it check all the procs and set the killed flag.
-<img src="/uploads/37b0ace0de99b9d4efd8a7635ce1393c/pic8.png" width=750">
+![pic8](https://user-images.githubusercontent.com/37931902/59980419-9e4db480-9630-11e9-9582-66728f1c69ac.png)
 - `pipe()`, `sleep()`: These required no modification.
 
 <br><br><br>
@@ -391,7 +390,7 @@ if(curproc->lwpid > 0) {
 <br><br><br>
 
 ## *Conclusion :white_check_mark:*
-<img src="/uploads/aa6ce85f03816a7cde544e12b526fd32/pic9.png" width=750">
+![pic9](https://user-images.githubusercontent.com/37931902/59980420-9e4db480-9630-11e9-8ff5-b8da78843a96.png)
 
 <br><br><br>
 
